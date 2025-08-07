@@ -1,9 +1,9 @@
-const gtag = (...args) => {
+const gtag = (dataLayerName, ...args) => {
   if (typeof window !== "undefined") {
     if (typeof window.gtag === "undefined") {
-      window.dataLayer = window.dataLayer || [];
+      window[dataLayerName] = window[dataLayerName] || [];
       window.gtag = function gtag() {
-        window.dataLayer.push(arguments);
+        window[dataLayerName].push(arguments);
       };
     }
 

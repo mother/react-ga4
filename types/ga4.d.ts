@@ -42,9 +42,10 @@ export class GA4 {
     _hasLoadedGA: boolean;
     _isQueuing: boolean;
     _queueGtag: any[];
+    _dataLayerName: string;
     _gtag: (...args: any[]) => void;
     gtag(...args: any[]): void;
-    _loadGA: (GA_MEASUREMENT_ID: any, nonce: any, gtagUrl?: string) => void;
+    _loadGA: (GA_MEASUREMENT_ID: any, nonce: any, gtagUrl?: string, dataLayerName?: string) => void;
     _toGtagOptions: (gaOptions: any) => {};
     /**
      *
@@ -53,6 +54,7 @@ export class GA4 {
      * @param {string} [options.nonce]
      * @param {boolean} [options.testMode=false]
      * @param {string} [options.gtagUrl=https://www.googletagmanager.com/gtag/js]
+     * @param {string} [options.dataLayerName=dataLayer]
      * @param {GaOptions|any} [options.gaOptions]
      * @param {Object} [options.gtagOptions] New parameter
      */
@@ -60,6 +62,7 @@ export class GA4 {
         nonce?: string;
         testMode?: boolean;
         gtagUrl?: string;
+        dataLayerName?: string;
         gaOptions?: GaOptions | any;
         gtagOptions?: any;
     }) => void;

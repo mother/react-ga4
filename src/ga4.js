@@ -60,6 +60,7 @@ export class GA4 {
     this._hasLoadedGA = false;
     this._isQueuing = false;
     this._queueGtag = [];
+    this._dataLayerName = "dataLayer";
   };
 
   _gtag = (...args) => {
@@ -67,7 +68,7 @@ export class GA4 {
       if (this._isQueuing) {
         this._queueGtag.push(args);
       } else {
-        gtag(...args);
+        gtag(this._dataLayerName, ...args);
       }
     } else {
       this._queueGtag.push(args);
@@ -81,7 +82,8 @@ export class GA4 {
   _loadGA = (
     GA_MEASUREMENT_ID,
     nonce,
-    gtagUrl = "https://www.googletagmanager.com/gtag/js"
+    gtagUrl = "https://www.googletagmanager.com/gtag/js",
+    dataLayerName = "dataLayer"
   ) => {
     if (typeof window === "undefined" || typeof document === "undefined") {
       return;
@@ -91,17 +93,18 @@ export class GA4 {
       // Global Site Tag (gtag.js) - Google Analytics
       const script = document.createElement("script");
       script.async = true;
-      script.src = `${gtagUrl}?id=${GA_MEASUREMENT_ID}`;
+      script.src = `${gtagUrl}?id=${GA_MEASUREMENT_ID}&l=${dataLayerName}`;
       if (nonce) {
         script.setAttribute("nonce", nonce);
       }
       document.body.appendChild(script);
 
-      window.dataLayer = window.dataLayer || [];
+      window[dataLayerName] = window[dataLayerName] || [];
       window.gtag = function gtag() {
-        window.dataLayer.push(arguments);
+        window[dataLayerName].push(arguments);
       };
 
+      this._dataLayerName = dataLayerName;
       this._hasLoadedGA = true;
     }
   };
@@ -158,6 +161,7 @@ export class GA4 {
    * @param {string} [options.nonce]
    * @param {boolean} [options.testMode=false]
    * @param {string} [options.gtagUrl=https://www.googletagmanager.com/gtag/js]
+   * @param {string} [options.dataLayerName=dataLayer]
    * @param {GaOptions|any} [options.gaOptions]
    * @param {Object} [options.gtagOptions] New parameter
    */
@@ -178,11 +182,12 @@ export class GA4 {
       nonce,
       testMode = false,
       gtagUrl,
+      dataLayerName,
     } = options;
     this._testMode = testMode;
 
     if (!testMode) {
-      this._loadGA(this._currentMeasurementId, nonce, gtagUrl);
+      this._loadGA(this._currentMeasurementId, nonce, gtagUrl, dataLayerName);
     }
     if (!this.isInitialized) {
       this._gtag("js", new Date());
