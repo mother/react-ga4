@@ -1,2 +1,2 @@
 export default gtag;
-declare function gtag(...args: any[]): void;
+declare function gtag(dataLayerName: any, ...args: any[]): void;
